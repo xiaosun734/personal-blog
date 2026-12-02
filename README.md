@@ -89,7 +89,8 @@ create table if not exists public.articles (
   "desc" text not null,
   date timestamptz not null default now(),
   category text not null,
-  content text not null
+  content text not null,
+  deleted_at timestamptz default null
 );
 
 create table if not exists public.comments (
@@ -102,6 +103,7 @@ create table if not exists public.comments (
 );
 
 create index if not exists idx_articles_category on public.articles(category);
+create index if not exists idx_articles_active on public.articles(id) where deleted_at is null;
 create index if not exists idx_comments_article_id on public.comments(article_id);
 ```
 
@@ -127,6 +129,7 @@ pnpm dev
 | `pnpm preview` | 预览生产构建结果 |
 | `pnpm type-check` | 执行 Vue TypeScript 类型检查 |
 | `pnpm import-article <文件路径>` | 导入单篇 Markdown 文章 |
+| `pnpm soft-delete-article -- --id <文章ID>` | 软删除指定文章 |
 | `pnpm migrate` | 将 `articles/` 与 `comments/` 中的旧数据迁移到 Supabase |
 
 ## 页面路由
@@ -219,6 +222,24 @@ pnpm migrate
 ```
 
 `articles/` 和 `comments/` 属于本地内容或历史数据目录，不应作为线上数据源；线上内容以 Supabase 为准。
+
+### 软删除文章
+
+先执行 `supabase/migrations/20261202000000_add_article_soft_delete.sql`，然后可以通过命令标记文章为已删除：
+
+```bash
+pnpm soft-delete-article -- --id 6
+# 或按标题删除
+pnpm soft-delete-article -- --title "测试文章"
+```
+
+软删除不会移除数据库记录，文章列表和详情接口会自动过滤 `deleted_at` 不为空的数据。需要恢复时执行：
+
+```sql
+update public.articles
+set deleted_at = null
+where id = 6;
+```
 
 ## 项目结构
 
