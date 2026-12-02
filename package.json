@@ -11,6 +11,8 @@
     "lint": "eslint . --ext .vue,.js,.ts --fix",
     "type-check": "vue-tsc --noEmit",
     "deploy": "node deploy.js",
+    "deploy:preview": "npx vercel",
+    "deploy:prod": "npx vercel --prod",
     "migrate": "node scripts/migrate-to-supabase.mjs",
     "import-article": "cross-env NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7897 node scripts/import-article.mjs"
   },

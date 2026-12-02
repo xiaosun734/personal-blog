@@ -1,0 +1,15 @@
+# Local secrets must be configured in Vercel Environment Variables.
+.env
+.env.*
+!.env.example
+
+# Vercel builds from source; never upload local dependencies or build output.
+node_modules/
+dist/
+.vercel/
+
+# Local-only content and editor/tooling state.
+articles/
+comments/
+.claude/
+docs/

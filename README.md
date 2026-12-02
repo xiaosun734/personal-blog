@@ -248,20 +248,68 @@ personal-blog/
 
 请求层设计与实现细节可参阅 [`docs/request-layer.md`](docs/request-layer.md)。
 
-## 部署到 Vercel
+## 部署到 Vercel（唯一部署目标）
 
-1. 将仓库导入 Vercel。
-2. 在项目的 Environment Variables 中配置 `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`。
-3. 建议同时将 `SITE_URL` 设置为正式域名，确保密码重置邮件跳转正确。
-4. 使用仓库内的 `vercel.json` 完成构建、`dist/` 输出与 SPA 路由回退。
-5. 推送到 `main` 后，Vercel 会自动构建并发布。
+本项目只部署到 Vercel，不再使用 GitHub Pages。请勿执行 `npx gh-pages -d dist`，也不要提交 `dist/`；Vercel 会在云端执行构建并同时发布前端与 `api/` Serverless Functions。
 
-生产环境检查项：
+当前项目地址：
 
-- 不要提交 `.env` 或任何服务端密钥
-- 确认 Supabase Auth 允许生产域名回调
-- 确认 `SITE_URL` 与正式访问域名一致
-- 更新代码后执行 `pnpm type-check` 与 `pnpm build`
+<https://personal-blog-sigma-gold-58.vercel.app>
+
+### 自动部署
+
+Vercel 项目连接本仓库的 `main` 分支后，每次推送 `main` 都会自动完成生产部署。建议流程：
+
+```powershell
+pnpm type-check
+pnpm build
+git add .
+git commit -m "更新博客"
+git push origin main
+```
+
+也可以使用项目脚本：
+
+```powershell
+pnpm run deploy "更新博客"
+```
+
+该脚本会检查当前分支必须为 `main`，暂存并提交改动，然后推送 `origin/main`，由 Vercel 完成构建。
+
+### 手动部署
+
+需要使用 Vercel CLI 时，可在本地执行：
+
+```powershell
+pnpm run deploy:preview
+pnpm run deploy:prod
+```
+
+它们分别对应：
+
+```powershell
+npx vercel
+npx vercel --prod
+```
+
+GitHub 自动部署是推荐方式；手动部署主要用于故障排查或临时预览。
+
+### 首次配置与生产检查
+
+1. 在 Vercel 导入仓库 `xiaosun734/personal-blog`。
+2. Root Directory 保持 `./`，构建命令使用 `pnpm run build`，输出目录为 `dist`。
+3. 在 Vercel Environment Variables 中配置 `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`、`SITE_URL` 和 `VITE_API_BASE_URL=/api`。
+4. 确保 Production Branch 为 `main`。
+5. 在 Supabase 的 Authentication URL Configuration 中，将 Site URL 和 Redirect URLs 设置为 Vercel 正式域名。
+6. 绑定自定义域名后，同步更新 Vercel 的 `SITE_URL` 与 Supabase 回调地址。
+
+生产检查项：
+
+- 不提交 `.env` 或任何服务端密钥。
+- `SUPABASE_SERVICE_ROLE_KEY` 只能存在于 Vercel 服务端环境变量中。
+- 每次发布前执行 `pnpm type-check` 和 `pnpm build`。
+- 确认 `/api/articles`、登录、密码重置和评论接口在生产域名下可用。
+- 如需彻底停用 GitHub Pages，请在仓库 Settings → Pages 中关闭发布，并停止更新旧的 `gh-pages` 分支。
 
 ## 仓库
 
