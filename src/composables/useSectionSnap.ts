@@ -15,8 +15,9 @@ export function useSectionSnap(
   const mobileSnapQuery = window.matchMedia('(max-width: 768px)')
   const isSnapEnabled = () => !mobileSnapQuery.matches
 
+  const initialSectionState = mobileSnapQuery.matches ? 'is-visible' : 'is-hidden-down'
   const sectionStates = reactive<Record<string, string>>(
-    Object.fromEntries(sectionIds.map(id => [id, 'is-hidden-down']))
+    Object.fromEntries(sectionIds.map(id => [id, initialSectionState]))
   )
 
   let snapTimer: ReturnType<typeof setTimeout> | null = null
@@ -65,6 +66,16 @@ export function useSectionSnap(
   const updateSectionViewportStates = () => {
     const sections = getSectionElements()
     if (!sections.length) return
+
+    if (!isSnapEnabled()) {
+      sections.forEach((section) => {
+        const sectionId = (section as HTMLElement).dataset.sectionId
+        if (sectionId) {
+          sectionStates[sectionId] = 'is-visible'
+        }
+      })
+      return
+    }
 
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight
     const visibleBandTop = viewportHeight * 0.24

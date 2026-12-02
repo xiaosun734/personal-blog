@@ -170,9 +170,30 @@ const { sectionStates } = useSectionSnap(rootEl, ['hero', 'latest', 'about'], 4)
 const isMobile = ref(false)
 const MOBILE_BREAKPOINT = 768
 const cardAccents = ['#b8c7ff', '#b7e9de', '#ffd0c3']
+let mobileScrollRaf: number | null = null
+
+// 移动端首页在“关于我”区块顶部结束，避免继续下滑后内容被隐藏。
+const clampMobileHomeScroll = () => {
+  mobileScrollRaf = null
+  if (!isMobile.value || !rootEl.value) return
+
+  const aboutSection = rootEl.value.querySelector<HTMLElement>('.about')
+  if (!aboutSection) return
+
+  const scrollLimit = Math.max(0, aboutSection.getBoundingClientRect().top + window.scrollY)
+  if (window.scrollY > scrollLimit + 1) {
+    window.scrollTo(0, scrollLimit)
+  }
+}
+
+const queueMobileHomeScrollClamp = () => {
+  if (!isMobile.value || mobileScrollRaf !== null) return
+  mobileScrollRaf = requestAnimationFrame(clampMobileHomeScroll)
+}
 
 const updateIsMobile = () => {
   isMobile.value = window.innerWidth <= MOBILE_BREAKPOINT
+  queueMobileHomeScrollClamp()
 }
 
 const posts = computed<ArticleSummary[]>(() => {
@@ -243,10 +264,17 @@ onMounted(() => {
   fetchArticleSummaries()
   updateIsMobile()
   window.addEventListener('resize', updateIsMobile)
+  window.addEventListener('scroll', queueMobileHomeScrollClamp, { passive: true })
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateIsMobile)
+  window.removeEventListener('scroll', queueMobileHomeScrollClamp)
+
+  if (mobileScrollRaf !== null) {
+    cancelAnimationFrame(mobileScrollRaf)
+    mobileScrollRaf = null
+  }
 })
 </script>
 
