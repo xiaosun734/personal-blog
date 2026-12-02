@@ -12,6 +12,9 @@ export function useSectionSnap(
   sectionIds: string[],
   snapDenominator = 4
 ) {
+  const mobileSnapQuery = window.matchMedia('(max-width: 768px)')
+  const isSnapEnabled = () => !mobileSnapQuery.matches
+
   const sectionStates = reactive<Record<string, string>>(
     Object.fromEntries(sectionIds.map(id => [id, 'is-hidden-down']))
   )
@@ -170,6 +173,15 @@ export function useSectionSnap(
   }
 
   const queueSectionSnap = (delay = 18) => {
+    if (!isSnapEnabled()) {
+      if (snapTimer) {
+        clearTimeout(snapTimer)
+        snapTimer = null
+      }
+      cancelAutoSnap()
+      return
+    }
+
     if (snapTimer) {
       clearTimeout(snapTimer)
     }
@@ -199,11 +211,21 @@ export function useSectionSnap(
     updateSectionViewportStates()
 
     if (isAutoSnapping.value) return
+    if (!isSnapEnabled()) return
     queueSectionSnap()
   }
 
   const handleViewportResize = () => {
     updateSectionViewportStates()
+
+    if (!isSnapEnabled()) {
+      cancelAutoSnap()
+      if (snapTimer) {
+        clearTimeout(snapTimer)
+        snapTimer = null
+      }
+      return
+    }
 
     if (isAutoSnapping.value) return
     activeSectionIndex.value = getNearestSectionIndex()
@@ -214,6 +236,7 @@ export function useSectionSnap(
     debouncedHandleSectionScroll.flush()
 
     if (isAutoSnapping.value) return
+    if (!isSnapEnabled()) return
     queueSectionSnap(0)
   }
 
@@ -237,7 +260,9 @@ export function useSectionSnap(
     window.addEventListener('resize', handleViewportResize)
     window.addEventListener('wheel', handleSnapInterrupt, { passive: true })
     window.addEventListener('touchstart', handleSnapInterrupt, { passive: true })
-    queueSectionSnap(48)
+    if (isSnapEnabled()) {
+      queueSectionSnap(48)
+    }
   })
 
   onBeforeUnmount(() => {

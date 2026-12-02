@@ -489,7 +489,13 @@ onMounted(() => {
   }
 
   .hero h1 {
-    font-size: clamp(2.65rem, 13vw, 3.8rem);
+    font-size: clamp(2.15rem, 10.5vw, 3.55rem);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .hero h1 .title-line {
+    white-space: normal;
   }
 
   .hero p {
