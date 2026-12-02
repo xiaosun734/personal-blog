@@ -74,7 +74,9 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import type { Comment } from '@/types/comment'
-import { getComments } from '@/utils/comment-store'
+import { createComment, getComments } from '@/utils/comment-store'
+import { ApiError } from '@/utils/request'
+import { toast } from '@/composables/useToast'
 import { formatDate } from '@/utils/format'
 import { useAuth } from '@/composables/useAuth'
 
@@ -82,7 +84,7 @@ const props = defineProps<{
   articleId: number
 }>()
 
-const { isAuthenticated, user, openAuthModal, getAccessToken } = useAuth()
+const { isAuthenticated, user, openAuthModal } = useAuth()
 
 const comments = ref<Comment[]>([])
 
@@ -114,42 +116,21 @@ function validate(): boolean {
 }
 
 async function handleSubmit() {
-  if (!validate() || !user.value) return
+  if (!validate() || !user.value || submitting.value) return
 
   submitting.value = true
-
-  const accessToken = getAccessToken()
+  errors.content = ''
 
   try {
-    const res = await fetch('/api/comments', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
-      },
-      body: JSON.stringify({
-        articleId: props.articleId,
-        nickname: user.value.username,
-        email: user.value.email,
-        content: form.content,
-      }),
-    })
-
-    if (!res.ok) {
-      // 尝试解析错误消息
-      const data = await res.json().catch(() => ({ error: '提交失败' }))
-      errors.content = data.error || '评论提交失败，请稍后重试'
-      submitting.value = false
-      return
-    }
+    // token 注入、401 处理、loading 计数都在 request.ts 里统一完成
+    await createComment(props.articleId, form.content)
 
     Object.assign(form, initialForm)
-    errors.content = ''
-    submitting.value = false
-
+    toast.success('评论发布成功')
     await loadComments()
-  } catch {
-    errors.content = '网络错误，请稍后重试'
+  } catch (error) {
+    errors.content = error instanceof ApiError ? error.message : '评论提交失败，请稍后重试'
+  } finally {
     submitting.value = false
   }
 }
@@ -184,83 +165,107 @@ function avatarColor(name: string): string {
 
 <style scoped>
 .comment-section {
-  width: min(800px, 90vw);
+  width: min(880px, calc(100% - 48px));
   margin: 0 auto;
-  padding-bottom: 60px;
+  padding-bottom: 76px;
+  color: var(--ink);
 }
 
 .section-title {
-  font-size: 1.3rem;
-  color: #1f2a38;
   margin: 0 0 24px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #d9e5f3;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
 }
 
-/* ====== 当前用户信息条 ====== */
 .current-user-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #f0f4f8;
+  border-bottom: 1px solid var(--line);
 }
 
 .current-user-name {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #2c3e50;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 650;
 }
 
-/* ====== 登录提示 ====== */
+.login-prompt,
+.comment-form,
+.empty-state,
+.comment-item {
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow:
+    0 18px 50px rgba(30, 42, 68, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
 .login-prompt {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  padding: 40px 32px;
+  padding: 42px 28px;
+  border-radius: 24px;
   text-align: center;
 }
 
 .login-prompt-icon {
-  font-size: 2.5rem;
-  margin-bottom: 12px;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 15px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 1.25rem;
 }
 
 .login-prompt-text {
-  font-size: 0.95rem;
-  color: #5f7184;
   margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.login-prompt-btn {
+.login-prompt-btn,
+.submit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 40px;
-  padding: 0 32px;
-  background: #4a90e2;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
   color: #fff;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
   font-family: inherit;
-  transition: background 0.25s ease, transform 0.15s ease;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.16);
+  transition:
+    transform 0.4s var(--ease-out),
+    box-shadow 0.4s ease,
+    background 0.3s ease;
 }
 
-.login-prompt-btn:hover {
-  background: #3a7bd5;
-  transform: translateY(-1px);
+.login-prompt-btn:hover,
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #1d2939;
+  box-shadow: 0 16px 34px rgba(16, 24, 40, 0.22);
 }
 
-/* ====== 表单 ====== */
 .comment-form {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  padding: 28px 32px;
+  padding: 27px;
+  border-radius: 24px;
 }
 
 .form-group {
@@ -269,195 +274,201 @@ function avatarColor(name: string): string {
 }
 
 .form-textarea {
-  padding: 12px 14px;
-  border: 1px solid #dce3ec;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  color: #2f3a4b;
-  background: #fafbfd;
+  min-height: 112px;
+  padding: 14px 16px;
+  border: 1px solid rgba(16, 24, 40, 0.1);
+  border-radius: 16px;
   outline: none;
-  resize: none;
-  min-height: 100px;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  background: rgba(255, 255, 255, 0.54);
+  color: var(--ink-soft);
   font-family: inherit;
-  line-height: 1.6;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  resize: none;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .form-textarea:focus {
-  border-color: #4a90e2;
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.12);
-  background: #fff;
+  border-color: rgba(53, 87, 245, 0.38);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 0 0 4px rgba(53, 87, 245, 0.08);
 }
 
 .form-textarea::placeholder {
-  color: #bcc7d4;
+  color: var(--muted-light);
 }
 
 .textarea-footer {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 4px;
+  justify-content: space-between;
+  margin-top: 5px;
 }
 
 .char-count {
-  font-size: 0.8rem;
-  color: #a0b0c0;
   margin-left: auto;
+  color: var(--muted-light);
+  font-size: 0.7rem;
 }
 
 .form-error {
-  font-size: 0.82rem;
-  color: #e17055;
   margin: 4px 0 0;
+  color: #d92d20;
+  font-size: 0.76rem;
 }
 
 .submit-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 42px;
-  padding: 0 28px;
-  margin-top: 20px;
-  background: #4a90e2;
-  color: #fff;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.15s ease;
-  font-family: inherit;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: #3a7bd5;
-  transform: translateY(-1px);
-}
-
-.submit-btn:active:not(:disabled) {
-  transform: translateY(0);
+  margin-top: 19px;
 }
 
 .submit-btn:disabled {
-  background: #b0c8e8;
+  opacity: 0.58;
   cursor: not-allowed;
 }
 
-/* ====== 分割线 ====== */
 .comment-divider {
   height: 0;
-  margin: 32px 0;
+  margin: 30px 0;
 }
 
-/* ====== 空状态 ====== */
 .empty-state {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  padding: 48px 32px;
+  padding: 44px 30px;
+  border-radius: 24px;
+  color: var(--muted);
   text-align: center;
-  color: #a0b0c0;
 }
 
 .empty-icon {
-  font-size: 2.5rem;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  font-size: 1.4rem;
+  opacity: 0.7;
 }
 
 .empty-state p {
-  font-size: 0.95rem;
   margin: 0;
+  font-size: 0.88rem;
 }
 
-/* ====== 评论列表 ====== */
 .comment-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .comment-item {
   display: flex;
-  gap: 16px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  padding: 20px 24px;
-  transition: box-shadow 0.25s ease;
+  gap: 15px;
+  padding: 20px;
+  border-radius: 20px;
+  transition:
+    transform 0.45s var(--ease-out),
+    box-shadow 0.45s ease,
+    background 0.35s ease;
 }
 
 .comment-item:hover {
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 24px 58px rgba(30, 42, 68, 0.1);
+  transform: translateY(-3px);
 }
 
 .comment-avatar {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
   display: flex;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-  font-weight: 700;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 14px;
   color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: 0 10px 22px rgba(30, 42, 68, 0.12);
   user-select: none;
 }
 
 .comment-body {
-  flex: 1;
   min-width: 0;
+  flex: 1;
 }
 
 .comment-header {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 11px;
+  margin-bottom: 7px;
 }
 
 .comment-nickname {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #2f3a4b;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
 .comment-date {
-  font-size: 0.8rem;
-  color: #a0b0c0;
+  color: var(--muted-light);
+  font-size: 0.68rem;
 }
 
 .comment-content {
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: #4a5568;
-  word-break: break-word;
+  color: var(--muted);
+  font-size: 0.89rem;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
 }
 
-/* ====== 响应式 ====== */
 @media (max-width: 768px) {
-  .comment-form {
-    padding: 20px;
-  }
-
-  .comment-item {
-    padding: 16px;
-    gap: 12px;
-  }
-
-  .comment-avatar {
-    width: 38px;
-    height: 38px;
-    font-size: 1rem;
+  .comment-section {
+    width: calc(100% - 28px);
+    padding-bottom: 54px;
   }
 
   .section-title {
-    font-size: 1.15rem;
+    margin-bottom: 20px;
+    font-size: 2.2rem;
+  }
+
+  .comment-form {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .comment-item {
+    gap: 12px;
+    padding: 16px;
+    border-radius: 17px;
+  }
+
+  .comment-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+  }
+
+  .comment-header {
+    gap: 8px;
+  }
+
+  .comment-content {
+    font-size: 0.84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment-item,
+  .login-prompt-btn,
+  .submit-btn,
+  .form-textarea {
+    transition: none;
   }
 }
 </style>

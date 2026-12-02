@@ -1,5 +1,5 @@
 <template>
-  <button class="back-button" @click="goBack" :style="{ transform: `translateY(${translateY}px)` }">
+  <button class="back-button" aria-label="返回上一页" @click="goBack" :style="{ '--scroll-y': `${translateY}px` }">
     <span class="back-arrow">←</span>
   </button>
 </template>
@@ -60,49 +60,69 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .back-button {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background-color: #ffffff;
-  border: 1px solid #e1e8ed;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --scroll-y: 0px;
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 1000;
   display: flex;
+  width: 46px;
+  height: 46px;
   align-items: center;
   justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 50%;
+  background: rgba(248, 248, 245, 0.72);
+  box-shadow:
+    0 16px 38px rgba(28, 38, 62, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   cursor: pointer;
-  transition: all 0.3s ease;
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  z-index: 1000;
+  transform: translateY(var(--scroll-y));
+  transition:
+    transform 0.4s var(--ease-out),
+    background 0.3s ease,
+    box-shadow 0.4s ease;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
 }
 
 .back-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-color: #414548;
+  background: var(--ink);
+  box-shadow: 0 20px 46px rgba(16, 24, 40, 0.2);
+  transform: translateY(calc(var(--scroll-y) - 2px));
 }
 
 .back-arrow {
-  font-size: 24px;
-  color: #2c3e50;
-  font-weight: bold;
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition:
+    color 0.3s ease,
+    transform 0.4s var(--ease-out);
 }
 
 .back-button:hover .back-arrow {
-  color: #414548;
+  color: #fff;
+  transform: translateX(-2px);
 }
 
 @media (max-width: 768px) {
   .back-button {
+    bottom: 14px;
+    left: 14px;
     width: 40px;
     height: 40px;
-    bottom: 15px;
-    left: 15px;
   }
-  
+
   .back-arrow {
-    font-size: 20px;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-button,
+  .back-arrow {
+    transition: none;
   }
 }
 </style>

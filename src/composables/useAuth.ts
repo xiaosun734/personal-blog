@@ -1,93 +1,53 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
+import { ApiError, request } from '@/utils/request'
+import {
+  clearAuth,
+  currentSession,
+  currentUser,
+  isAuthenticated,
+  setAuth,
+  setCurrentUser,
+  type Session,
+  type User
+} from '@/utils/auth-store'
 
-export interface User {
-  id: string
-  username: string
-  email: string
+// 保持对外类型导出不变，原来 import { User } from '@/composables/useAuth' 的地方不用改
+export type { Session, User } from '@/utils/auth-store'
+
+interface AuthResponse {
+  user: User
+  session: Session | null
 }
 
-interface Session {
-  accessToken: string
-  refreshToken: string
-  expiresAt: number
+interface BasicResponse {
+  success?: boolean
+  message?: string
 }
 
-// ========== 持久化 key ==========
-const STORAGE_KEY_USER = 'blog_user'
-const STORAGE_KEY_SESSION = 'blog_session'
-
-// ========== 从 localStorage 恢复 ==========
-function loadUser(): User | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_USER)
-    return raw ? (JSON.parse(raw) as User) : null
-  } catch {
-    return null
-  }
-}
-
-function loadSession(): Session | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_SESSION)
-    if (!raw) return null
-    const session = JSON.parse(raw) as Session
-    // 检查 token 是否过期（留 60 秒缓冲）
-    if (session.expiresAt && Date.now() / 1000 >= session.expiresAt - 60) {
-      // token 已过期，清除
-      localStorage.removeItem(STORAGE_KEY_SESSION)
-      localStorage.removeItem(STORAGE_KEY_USER)
-      return null
-    }
-    return session
-  } catch {
-    return null
-  }
-}
-
-function saveUser(u: User) {
-  localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(u))
-}
-
-function saveSession(s: Session) {
-  localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(s))
-}
-
-function clearStorage() {
-  localStorage.removeItem(STORAGE_KEY_USER)
-  localStorage.removeItem(STORAGE_KEY_SESSION)
-}
-
-// ========== 全局共享状态 ==========
-const storedUser = loadUser()
-const storedSession = loadSession()
-
-const user = ref<User | null>(storedUser)
-const isAuthenticated = computed(() => user.value !== null)
-const session = ref<Session | null>(storedSession)
-
-// 模态框可见性
 const authModalVisible = ref(false)
 
-// 初始化时如果有 token 但没用户信息，尝试重新获取
-if (storedSession && !storedUser) {
-  clearStorage()
-  session.value = null
+/** 把任意异常转成可以展示给用户的文案 */
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback
 }
 
 export function useAuth() {
   // ========== 认证状态 ==========
+  // 状态本身放在 auth-store.ts，这里是响应式引用，不是新的 ref
+  const user = currentUser
+  const session = currentSession
+
+  /** 只更新用户资料（token 不变） */
   function setUser(newUser: User) {
-    user.value = newUser
-    saveUser(newUser)
+    setCurrentUser(newUser)
   }
 
+  /** 清空登录态：内存 + localStorage 一起清 */
   function clearUser() {
-    user.value = null
-    session.value = null
-    clearStorage()
+    clearAuth()
   }
 
-  /** 获取当前 access token（供其他 API 调用使用） */
+  /** 获取当前 access token（如果外部有需要） */
   function getAccessToken(): string | null {
     return session.value?.accessToken || null
   }
@@ -95,84 +55,63 @@ export function useAuth() {
   // ========== 登录 ==========
   async function login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
     try {
-      const res = await fetch('/api/auth', {
+      const data = await request<AuthResponse>({
+        url: '/auth',
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'login', email, password })
+        data: { action: 'login', email, password },
+        // 公开接口：不要带旧 token，也不要触发全局 401 跳转
+        skipAuth: true,
+        // 登录失败要显示在弹窗里，而不是再弹一个 toast
+        skipErrorToast: true
       })
 
-      const data = await res.json()
-
-      if (!res.ok || !data.session) {
-        return { success: false, error: (data.error as string) || '登录失败' }
+      if (!data.session) {
+        return { success: false, error: '登录失败：服务端未返回登录凭证' }
       }
 
-      const u: User = data.user
-      const s: Session = {
-        accessToken: data.session.accessToken,
-        refreshToken: data.session.refreshToken,
-        expiresAt: data.session.expiresAt
-      }
-
-      setUser(u)
-      saveSession(s)
-      session.value = s
-
+      setAuth(data.user, data.session)
       return { success: true }
-    } catch (e) {
-      return { success: false, error: '网络错误，请稍后重试' }
+    } catch (error) {
+      return { success: false, error: errorText(error, '网络错误，请稍后重试') }
     }
   }
 
   // ========== 注册 ==========
   async function register(username: string, email: string, password: string): Promise<{ success: boolean; error?: string }> {
     try {
-      const res = await fetch('/api/auth', {
+      const data = await request<AuthResponse>({
+        url: '/auth',
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'register', username, email, password })
+        data: { action: 'register', username, email, password },
+        skipAuth: true,
+        skipErrorToast: true
       })
 
-      const data = await res.json()
-
-      if (!res.ok) {
-        return { success: false, error: (data.error as string) || '注册失败' }
+      // 后端有可能「注册成功但自动登录失败」，此时 session 为 null
+      if (!data.session) {
+        return { success: false, error: '注册成功，但自动登录失败，请手动登录' }
       }
 
-      // 注册成功，保存用户信息和 session
-      if (data.session) {
-        const u: User = data.user
-        const s: Session = {
-          accessToken: data.session.accessToken,
-          refreshToken: data.session.refreshToken,
-          expiresAt: data.session.expiresAt
-        }
-
-        setUser(u)
-        saveSession(s)
-        session.value = s
-      }
-
+      setAuth(data.user, data.session)
       return { success: true }
-    } catch (e) {
-      return { success: false, error: '网络错误，请稍后重试' }
+    } catch (error) {
+      return { success: false, error: errorText(error, '网络错误，请稍后重试') }
     }
   }
 
   // ========== 登出 ==========
   async function logout() {
     try {
-      // 通知服务端（可选，用于使 refresh token 失效）
-      await fetch('/api/auth', {
+      await request<BasicResponse>({
+        url: '/auth',
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session.value?.accessToken
-            ? { Authorization: `Bearer ${session.value.accessToken}` }
-            : {})
-        },
-        body: JSON.stringify({ action: 'logout' })
-      }).catch(() => {})
+        data: { action: 'logout' },
+        skipErrorToast: true,
+        // 主动退出时即使 401，也不需要再弹「登录已过期」
+        skipAuthRedirect: true
+      })
+    } catch {
+      // 服务端退出失败不影响本地退出
     } finally {
       clearUser()
     }
@@ -181,42 +120,33 @@ export function useAuth() {
   // ========== 忘记密码 ==========
   async function forgotPassword(email: string): Promise<{ success: boolean; error?: string }> {
     try {
-      const res = await fetch('/api/auth', {
+      await request<BasicResponse>({
+        url: '/auth',
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'forgotPassword', email })
+        data: { action: 'forgotPassword', email },
+        skipAuth: true,
+        skipErrorToast: true
       })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        return { success: false, error: (data.error as string) || '发送失败' }
-      }
-
       return { success: true }
-    } catch (e) {
-      return { success: false, error: '网络错误，请稍后重试' }
+    } catch (error) {
+      return { success: false, error: errorText(error, '网络错误，请稍后重试') }
     }
   }
 
   // ========== 重置密码 ==========
   async function updatePassword(token: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
     try {
-      const res = await fetch('/api/auth', {
+      await request<BasicResponse>({
+        url: '/auth',
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'updatePassword', token, newPassword })
+        data: { action: 'updatePassword', token, newPassword },
+        // 这里用的是邮件里的 reset token，不是登录 token
+        skipAuth: true,
+        skipErrorToast: true
       })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        return { success: false, error: (data.error as string) || '重置失败' }
-      }
-
       return { success: true }
-    } catch (e) {
-      return { success: false, error: '网络错误，请稍后重试' }
+    } catch (error) {
+      return { success: false, error: errorText(error, '网络错误，请稍后重试') }
     }
   }
 

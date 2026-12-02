@@ -17,11 +17,13 @@
             @mouseenter="showTagBoxes"
             @mouseleave="hideTagBoxes"
           >
+            <span class="profile-badge">PROFILE / 01</span>
             <div class="profile-avatar">
               <img src="https://cdn.imgos.cn/vip/2026/04/13/69dc4e3878df1.jpg" alt="个人头像" />
             </div>
             <h1 class="profile-name">Sunn</h1>
             <p class="profile-desc">前端开发者 | 技术爱好者 | 生活记录者</p>
+            <span class="profile-status"><i></i> AVAILABLE FOR IDEAS</span>
           </div>
 
           <div
@@ -46,7 +48,10 @@
         :class="sectionStates.contact"
       >
         <div class="container">
-          <h2 class="section-title fade-item" style="--delay: 0.05s;">联系方式</h2>
+          <div class="section-heading fade-item" style="--delay: 0.05s;">
+            <span class="section-kicker">GET IN TOUCH</span>
+            <h2 class="section-title">联系方式</h2>
+          </div>
 
           <div class="contact-cards">
             <div class="contact-card fade-item" style="--delay: 0.14s;">
@@ -99,7 +104,10 @@
         :class="sectionStates.links"
       >
         <div class="container">
-          <h2 class="section-title fade-item" style="--delay: 0.05s;">友链</h2>
+          <div class="section-heading fade-item" style="--delay: 0.05s;">
+            <span class="section-kicker">GOOD PLACES</span>
+            <h2 class="section-title">友链</h2>
+          </div>
 
           <div class="links-grid">
             <div
@@ -109,8 +117,12 @@
               :style="{ '--delay': `${0.14 + index * 0.08}s` }"
             >
               <a :href="link.url" target="_blank" rel="noreferrer" :title="link.description">
-                <h3>{{ link.name }}</h3>
-                <p>{{ link.description }}</p>
+                <span class="link-index">{{ String(index + 1).padStart(2, '0') }}</span>
+                <div class="link-copy">
+                  <h3>{{ link.name }}</h3>
+                  <p>{{ link.description }}</p>
+                </div>
+                <span class="link-arrow" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
@@ -249,28 +261,27 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .personal-homepage {
-  --section-fade-duration: 1.42s;
-  --section-fade-distance: 86px;
-  --section-fade-blur: 10px;
+  --section-fade-duration: 1.05s;
+  --section-fade-distance: 54px;
+  --section-fade-blur: 9px;
+  position: relative;
   min-height: 100vh;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #2f3a4b;
-  background: linear-gradient(180deg, #e8f0ff 0%, #fdfdff 60%, #ffffff 100%);
+  color: var(--ink);
+  background: transparent;
 }
 
 .section {
-  min-height: 100vh;
   display: flex;
+  min-height: 100svh;
   align-items: center;
-  box-sizing: border-box;
-  padding: 160px 0 88px;
+  padding: 148px 0 90px;
 }
 
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
 .observe-section .fade-item {
@@ -280,37 +291,22 @@ onBeforeUnmount(() => {
   translate: 0 var(--section-shift);
   filter: blur(var(--section-blur));
   transition:
-    opacity var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    translate var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    filter var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s);
+    opacity var(--section-fade-duration) var(--ease-out) var(--delay, 0s),
+    translate var(--section-fade-duration) var(--ease-out) var(--delay, 0s),
+    filter var(--section-fade-duration) var(--ease-out) var(--delay, 0s);
   will-change: opacity, translate, filter;
 }
 
-.observe-section .profile-card.fade-item {
-  transition:
-    opacity var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    translate var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    filter var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    transform 0.32s ease,
-    box-shadow 0.3s ease;
-}
-
-.observe-section .contact-card.fade-item {
-  transition:
-    opacity var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    translate var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    filter var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    transform 0.32s ease,
-    box-shadow 0.3s ease;
-}
-
+.observe-section .profile-card.fade-item,
+.observe-section .contact-card.fade-item,
 .observe-section .link-item.fade-item {
   transition:
-    opacity var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    translate var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    filter var(--section-fade-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
-    transform 0.32s ease,
-    box-shadow 0.3s ease;
+    opacity var(--section-fade-duration) var(--ease-out) var(--delay, 0s),
+    translate var(--section-fade-duration) var(--ease-out) var(--delay, 0s),
+    filter var(--section-fade-duration) var(--ease-out) var(--delay, 0s),
+    transform 0.6s var(--ease-out),
+    box-shadow 0.55s ease,
+    border-color 0.4s ease;
 }
 
 .observe-section.is-visible .fade-item {
@@ -333,168 +329,292 @@ onBeforeUnmount(() => {
 
 .profile-layout {
   position: relative;
-  min-height: 380px;
   display: flex;
+  min-height: 530px;
   align-items: center;
   justify-content: center;
+  perspective: 1200px;
 }
 
 .profile-card {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
   margin: 0 auto;
-  border: 1px solid #e1e8ed;
-  border-radius: 16px;
-  padding: 40px;
+  overflow: hidden;
+  padding: 44px 36px 32px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(141, 163, 255, 0.2), transparent 34%),
+    rgba(255, 255, 255, 0.58);
+  box-shadow:
+    0 36px 90px rgba(28, 38, 62, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   text-align: center;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  transition:
-    transform 0.32s ease,
-    box-shadow 0.3s ease;
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+.profile-card::before {
+  content: '';
+  position: absolute;
+  top: -170px;
+  right: -110px;
+  width: 300px;
+  height: 300px;
+  border: 1px solid rgba(53, 87, 245, 0.13);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 42px rgba(53, 87, 245, 0.035),
+    0 0 0 88px rgba(34, 184, 167, 0.025);
+  pointer-events: none;
 }
 
 .profile-card.hovered {
-  transform: translateY(-8px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  border-color: rgba(53, 87, 245, 0.19);
+  box-shadow:
+    0 42px 100px rgba(28, 38, 62, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transform: translateY(-5px) rotateX(1.2deg);
+}
+
+.profile-badge {
+  position: absolute;
+  top: 23px;
+  right: 25px;
+  color: var(--muted-light);
+  font-size: 0.53rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.profile-avatar {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  margin: 0 auto 24px;
+  border: 5px solid rgba(255, 255, 255, 0.82);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 18px 38px rgba(29, 41, 67, 0.16);
+}
+
+.profile-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border: 1px dashed rgba(53, 87, 245, 0.28);
+  border-radius: 50%;
+  animation: avatar-orbit 24s linear infinite;
+}
+
+.profile-avatar::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 20px rgba(34, 184, 167, 0.8);
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: right top;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.profile-card:hover .profile-avatar img {
+  transform: scale(1.045);
+}
+
+.profile-name {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 3.7rem;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.profile-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.36);
+  color: var(--muted-light);
+  font-size: 0.53rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.profile-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 5px rgba(34, 184, 167, 0.1);
 }
 
 .tag-box {
   position: absolute;
-  z-index: 1;
-  padding: 8px 16px;
-  border: 1px solid #e1e8ed;
-  border-radius: 20px;
-  background: #ffffff;
-  color: #2c3e50;
-  font-size: 12px;
+  z-index: 6;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  background: rgba(248, 248, 245, 0.74);
+  color: var(--ink-soft);
+  font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
-  pointer-events: none;
   opacity: 0;
-  transform: scale(0.4) translate(-50%, -50%);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: scale(0.8) translate(-50%, -50%);
+  box-shadow: 0 14px 36px rgba(28, 38, 62, 0.1);
+  pointer-events: none;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition:
-    left 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.65s var(--ease-out),
+    top 0.65s var(--ease-out),
     opacity 0.25s ease,
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.55s var(--ease-out);
 }
 
 .tag-box.show {
   z-index: 15;
   opacity: 1;
   transform: scale(1) translate(-50%, -50%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.profile-avatar {
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 20px;
-  border: 4px solid #f0f4f8;
-  border-radius: 50%;
-  overflow: hidden;
+.section-heading {
+  margin-bottom: 36px;
+  text-align: center;
 }
 
-.profile-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right top;
-}
-
-.profile-name {
-  margin: 0 0 10px;
-  color: #2c3e50;
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.profile-desc {
-  margin: 0;
-  color: #7f8c8d;
-  font-size: 16px;
+.section-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.18em;
 }
 
 .section-title {
-  margin: 0 0 30px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #d9e5f3;
-  color: #2c3e50;
-  font-size: 24px;
-  font-weight: 700;
-  text-align: center;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 .contact-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
 }
 
 .contact-card {
   position: relative;
-  z-index: 1;
-  border: 1px solid #e1e8ed;
-  border-radius: 12px;
-  padding: 24px;
-  background: #ffffff;
+  overflow: hidden;
+  padding: 26px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 23px;
+  background: rgba(255, 255, 255, 0.46);
+  box-shadow: 0 16px 46px rgba(30, 42, 68, 0.06);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition:
-    transform 0.32s ease,
-    box-shadow 0.3s ease;
+}
+
+.contact-card::before {
+  content: '';
+  position: absolute;
+  right: -45px;
+  bottom: -60px;
+  width: 140px;
+  height: 140px;
+  border: 1px solid rgba(53, 87, 245, 0.1);
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px rgba(53, 87, 245, 0.025);
+  transition: transform 0.7s var(--ease-out);
 }
 
 .contact-card:hover {
-  transform: translateY(-8px) scale(1.05);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-  z-index: 10;
+  z-index: 2;
+  border-color: rgba(53, 87, 245, 0.18);
+  box-shadow: 0 28px 64px rgba(30, 42, 68, 0.11);
+  transform: translateY(-8px);
 }
 
-/* 前一个卡片被挤压 */
-.contact-card:has(+ .contact-card:hover) {
-  transform: translateX(-10px);
-}
-
-/* 后一个卡片被挤压 */
-.contact-card:hover + .contact-card {
-  transform: translateX(10px);
+.contact-card:hover::before {
+  transform: translate(-13px, -12px) scale(1.08);
 }
 
 .contact-icon {
-  margin-bottom: 16px;
-  color: #2c3e50;
-  font-size: 22px;
-  font-weight: 700;
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 18px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.52);
+  font-size: 1.25rem;
+  box-shadow: 0 10px 24px rgba(30, 42, 68, 0.07);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.contact-card:hover .contact-icon {
+  transform: rotate(-6deg) scale(1.06);
 }
 
 .contact-card h3 {
-  margin: 0 0 8px;
-  color: #2c3e50;
-  font-size: 18px;
-  font-weight: 600;
+  position: relative;
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 650;
 }
 
 .contact-card p {
+  position: relative;
   margin: 0;
-  color: #7f8c8d;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.6;
 }
 
 .contact-card a {
-  color: #3498db;
+  color: var(--ink-soft);
   text-decoration: none;
   transition: color 0.3s ease;
 }
 
 .contact-card a:hover {
-  color: #2980b9;
-  text-decoration: underline;
+  color: var(--accent);
 }
 
 .qr-code-container {
@@ -504,12 +624,14 @@ onBeforeUnmount(() => {
 }
 
 .qr-code {
-  border: 1px solid #e1e8ed;
-  border-radius: 8px;
   padding: 10px;
-  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 18px;
+  background: rgba(251, 251, 249, 0.94);
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 24px 70px rgba(23, 33, 54, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .qr-code img {
@@ -517,59 +639,100 @@ onBeforeUnmount(() => {
   width: 150px;
   height: 150px;
   margin-bottom: 8px;
+  border-radius: 10px;
 }
 
 .qr-code p {
   margin: 0;
-  color: #2c3e50;
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  font-weight: 650;
 }
 
 .links-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .link-item {
-  border: 1px solid #e1e8ed;
-  border-radius: 12px;
-  padding: 20px;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition:
-    transform 0.32s ease,
-    box-shadow 0.3s ease;
-}
-
-.link-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 21px;
+  background: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 14px 42px rgba(30, 42, 68, 0.055);
 }
 
 .link-item a {
-  display: block;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
   color: inherit;
   text-decoration: none;
 }
 
-.link-item h3 {
-  margin: 0 0 8px;
-  color: #2c3e50;
-  font-size: 18px;
-  font-weight: 600;
+.link-index {
+  color: var(--muted-light);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
   transition: color 0.3s ease;
+}
+
+.link-copy {
+  min-width: 0;
+}
+
+.link-item h3 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .link-item p {
   margin: 0;
-  color: #7f8c8d;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.5;
 }
 
-.link-item:hover h3 {
-  color: #3498db;
+.link-arrow {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  transition:
+    transform 0.45s var(--ease-out),
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.link-item:hover {
+  border-color: rgba(53, 87, 245, 0.17);
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 26px 60px rgba(30, 42, 68, 0.1);
+  transform: translateY(-5px);
+}
+
+.link-item:hover .link-index {
+  color: var(--accent);
+}
+
+.link-item:hover .link-arrow {
+  background: var(--ink);
+  color: #fff;
+  transform: rotate(45deg);
+}
+
+@keyframes avatar-orbit {
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -577,8 +740,11 @@ onBeforeUnmount(() => {
   .profile-card,
   .contact-card,
   .link-item,
-  .tag-box {
+  .tag-box,
+  .profile-avatar img,
+  .contact-icon {
     transition: none;
+    animation: none;
   }
 
   .observe-section .fade-item {
@@ -588,13 +754,61 @@ onBeforeUnmount(() => {
   }
 }
 
+@media (max-width: 980px) {
+  .contact-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 768px) {
   .section {
-    padding: 132px 0 64px;
+    min-height: auto;
+    padding: 124px 0 68px;
+  }
+
+  .profile-section {
+    min-height: 100svh;
+    padding-top: 104px;
+  }
+
+  .container {
+    padding: 0 18px;
+  }
+
+  .profile-layout {
+    min-height: 430px;
   }
 
   .profile-card {
-    padding: 30px 20px;
+    max-width: 350px;
+    padding: 38px 24px 28px;
+    border-radius: 28px;
+  }
+
+  .profile-badge {
+    top: 20px;
+    right: 20px;
+  }
+
+  .profile-avatar {
+    width: 108px;
+    height: 108px;
+  }
+
+  .profile-name {
+    font-size: 3.2rem;
+  }
+
+  .tag-box {
+    font-size: 0.62rem;
+  }
+
+  .section-heading {
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-size: 2.9rem;
   }
 
   .contact-cards,
@@ -602,68 +816,30 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
   }
 
-  /* 联系方式区域整体下移 */
-  .contact-section {
-    padding-top: 18vh;
-  }
-
-  .contact-section .section-title {
-    margin-bottom: 24px;
-    font-size: 22px;
-  }
-
-  /* 联系卡片缩小 */
   .contact-card {
-    padding: 16px;
-  }
-
-  .contact-card:hover {
-    transform: translateY(-4px) scale(1.02);
-  }
-
-  .contact-card:has(+ .contact-card:hover),
-  .contact-card:hover + .contact-card {
-    transform: none;
+    padding: 21px 18px;
   }
 
   .contact-icon {
-    margin-bottom: 10px;
-    font-size: 18px;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 14px;
   }
 
-  .contact-card h3 {
-    font-size: 16px;
+  .link-item a {
+    grid-template-columns: 34px minmax(0, 1fr) 30px;
+    gap: 11px;
+    padding: 17px;
   }
 
-  .contact-card p {
-    font-size: 13px;
+  .link-index {
+    font-size: 1.05rem;
   }
 
-  /* 友链区域整体下移 */
-  .links-section {
-    padding-top: 18vh;
-  }
-
-  .links-section .section-title {
-    margin-bottom: 24px;
-    font-size: 22px;
-  }
-
-  /* 友链卡片缩小 */
-  .link-item {
-    padding: 14px;
-  }
-
-  .link-item h3 {
-    font-size: 16px;
-  }
-
-  .link-item p {
-    font-size: 13px;
-  }
-
-  .link-item:hover {
-    transform: translateY(-3px);
+  .link-arrow {
+    width: 29px;
+    height: 29px;
+    font-size: 0.8rem;
   }
 }
 </style>

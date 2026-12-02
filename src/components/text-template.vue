@@ -21,7 +21,7 @@ withDefaults(defineProps<{
 <style scoped>
 .text-read {
   min-height: 100vh;
-  background: linear-gradient(180deg, #e8f0ff 0%, #fdfdff 60%, #ffffff 100%);
+  background: transparent;
   color: #2f3a4b;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }

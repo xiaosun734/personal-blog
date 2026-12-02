@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980">
+  <defs>
+    <marker id="arrow2" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#356f9f"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="980" fill="#f7f9fc"/>
+  <text x="700" y="54" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="34" font-weight="700" fill="#1c2c4c">TDMA 帧结构</text>
+
+  <text x="700" y="105" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c2c4c">（a）一帧由 200 个连续时隙组成，每个时隙 14 ms</text>
+  <rect x="65" y="150" width="1270" height="90" rx="5" fill="#edf3ff" stroke="#b9c7db"/>
+  <g opacity="0.32" stroke="#aabdd5">
+    <line x1="65" y1="150" x2="65" y2="240"/><line x1="95" y1="150" x2="95" y2="240"/><line x1="125" y1="150" x2="125" y2="240"/><line x1="155" y1="150" x2="155" y2="240"/><line x1="185" y1="150" x2="185" y2="240"/><line x1="215" y1="150" x2="215" y2="240"/><line x1="245" y1="150" x2="245" y2="240"/><line x1="275" y1="150" x2="275" y2="240"/><line x1="305" y1="150" x2="305" y2="240"/><line x1="335" y1="150" x2="335" y2="240"/><line x1="365" y1="150" x2="365" y2="240"/><line x1="395" y1="150" x2="395" y2="240"/><line x1="425" y1="150" x2="425" y2="240"/><line x1="455" y1="150" x2="455" y2="240"/><line x1="485" y1="150" x2="485" y2="240"/><line x1="515" y1="150" x2="515" y2="240"/><line x1="545" y1="150" x2="545" y2="240"/><line x1="575" y1="150" x2="575" y2="240"/><line x1="605" y1="150" x2="605" y2="240"/><line x1="635" y1="150" x2="635" y2="240"/><line x1="665" y1="150" x2="665" y2="240"/><line x1="695" y1="150" x2="695" y2="240"/><line x1="725" y1="150" x2="725" y2="240"/><line x1="755" y1="150" x2="755" y2="240"/><line x1="785" y1="150" x2="785" y2="240"/><line x1="815" y1="150" x2="815" y2="240"/><line x1="845" y1="150" x2="845" y2="240"/><line x1="875" y1="150" x2="875" y2="240"/><line x1="905" y1="150" x2="905" y2="240"/><line x1="935" y1="150" x2="935" y2="240"/><line x1="965" y1="150" x2="965" y2="240"/><line x1="995" y1="150" x2="995" y2="240"/><line x1="1025" y1="150" x2="1025" y2="240"/><line x1="1055" y1="150" x2="1055" y2="240"/><line x1="1085" y1="150" x2="1085" y2="240"/><line x1="1115" y1="150" x2="1115" y2="240"/><line x1="1145" y1="150" x2="1145" y2="240"/><line x1="1175" y1="150" x2="1175" y2="240"/><line x1="1205" y1="150" x2="1205" y2="240"/><line x1="1235" y1="150" x2="1235" y2="240"/><line x1="1265" y1="150" x2="1265" y2="240"/><line x1="1295" y1="150" x2="1295" y2="240"/><line x1="1325" y1="150" x2="1325" y2="240"/>
+  </g>
+  <text x="700" y="203" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#233652">共 200 个时隙 × 14 ms = 2.8 s</text>
+  <text x="75" y="275" font-family="Segoe UI, sans-serif" font-size="16" fill="#445775">0</text>
+  <text x="1320" y="275" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="16" fill="#445775">2.8 s</text>
+  <line x1="65" y1="268" x2="1335" y2="268" stroke="#4f5f73" stroke-width="2"/>
+  <line x1="65" y1="260" x2="65" y2="276" stroke="#4f5f73" stroke-width="2"/>
+  <line x1="1335" y1="260" x2="1335" y2="276" stroke="#4f5f73" stroke-width="2"/>
+  <text x="700" y="307" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#64758d">200 个时隙连续循环</text>
+
+  <text x="700" y="363" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c2c4c">（b）帧首部放大：每个时隙是一个 14 ms 的时间段</text>
+  <g font-family="Segoe UI, sans-serif" font-size="15" text-anchor="middle">
+    <rect x="65" y="405" width="88" height="88" fill="#1e6794" stroke="#26445d" stroke-width="2"/><text x="109" y="456" fill="#fff">0</text>
+    <rect x="153" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="197" y="456" fill="#31425f">1</text>
+    <rect x="241" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="285" y="456" fill="#31425f">2</text>
+    <rect x="329" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="373" y="456" fill="#31425f">3</text>
+    <rect x="417" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="461" y="456" fill="#31425f">4</text>
+    <rect x="505" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="549" y="456" fill="#31425f">5</text>
+    <rect x="593" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="637" y="456" fill="#31425f">6</text>
+    <rect x="681" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="725" y="456" fill="#31425f">7</text>
+    <text x="790" y="456" fill="#7b8ca3">……</text>
+    <rect x="913" y="405" width="88" height="88" fill="#edf3ff" stroke="#26445d" stroke-width="2"/><text x="957" y="456" fill="#31425f">199</text>
+  </g>
+  <text x="109" y="386" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#356f9f">初始控制节点</text>
+  <text x="285" y="386" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#356f9f">按入网顺序分配空闲时隙</text>
+  <text x="957" y="526" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#64758d">最后一个时隙</text>
+  <text x="700" y="570" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#64758d">换主后新控制节点沿用原有时隙；旧控制节点的时隙释放后可重新分配</text>
+
+  <text x="700" y="632" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1c2c4c">（c）单时隙内部：10 ms 发送窗口 + 前后各 2 ms 保护间隔</text>
+  <g font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" text-anchor="middle">
+    <rect x="65" y="680" width="218" height="90" fill="#e1e6ee" stroke="#637083" stroke-width="2"/><text x="174" y="721" fill="#43536a">保护</text><text x="174" y="746" fill="#43536a">2 ms</text>
+    <rect x="283" y="680" width="904" height="90" fill="#1e6794" stroke="#245275" stroke-width="2"/><text x="735" y="731" fill="#ffffff" font-size="20" font-weight="700">发送窗口 10 ms</text>
+    <rect x="1187" y="680" width="148" height="90" fill="#e1e6ee" stroke="#637083" stroke-width="2"/><text x="1261" y="721" fill="#43536a">保护</text><text x="1261" y="746" fill="#43536a">2 ms</text>
+  </g>
+  <line x1="65" y1="810" x2="1335" y2="810" stroke="#4f5f73" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="65" y1="802" x2="65" y2="818" stroke="#4f5f73" stroke-width="2"/>
+  <line x1="283" y1="802" x2="283" y2="818" stroke="#4f5f73" stroke-width="2"/>
+  <line x1="1187" y1="802" x2="1187" y2="818" stroke="#4f5f73" stroke-width="2"/>
+  <line x1="1335" y1="802" x2="1335" y2="818" stroke="#4f5f73" stroke-width="2"/>
+  <text x="65" y="844" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#445775">0</text>
+  <text x="283" y="844" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#445775">2</text>
+  <text x="1187" y="844" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#445775">12</text>
+  <text x="1335" y="844" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#445775">14 ms</text>
+  <text x="700" y="885" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" fill="#64758d">时隙周期 = 2 ms + 10 ms + 2 ms = 14 ms</text>
+</svg>

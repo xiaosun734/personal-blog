@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#367fb8"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#16345f" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1400" height="820" fill="#f7f9fc"/>
+  <text x="700" y="58" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="34" font-weight="700" fill="#1c2c4c">节点状态转换</text>
+  <text x="700" y="91" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#6a7d99">节点开机、入网、换主、故障与隔离的统一状态模型</text>
+
+  <g font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="22" text-anchor="middle">
+    <rect x="55" y="145" width="200" height="105" rx="14" fill="#edf3ff" stroke="#263653" stroke-width="2"/>
+    <text x="155" y="207" fill="#31425f">离线</text>
+    <rect x="350" y="145" width="200" height="105" rx="14" fill="#edf3ff" stroke="#263653" stroke-width="2"/>
+    <text x="450" y="207" fill="#31425f">监听</text>
+    <rect x="645" y="145" width="200" height="105" rx="14" fill="#edf3ff" stroke="#263653" stroke-width="2"/>
+    <text x="745" y="207" fill="#31425f">入网中</text>
+    <rect x="965" y="145" width="300" height="105" rx="14" fill="#1e6794" stroke="#1e6794" stroke-width="2"/>
+    <text x="1115" y="207" fill="#ffffff">从站运行</text>
+
+    <rect x="350" y="405" width="230" height="120" rx="14" fill="#1e6794" stroke="#1e6794" stroke-width="2"/>
+    <text x="465" y="477" fill="#ffffff">主站运行</text>
+    <rect x="965" y="620" width="300" height="105" rx="14" fill="#edf3ff" stroke="#263653" stroke-width="2"/>
+    <text x="1115" y="682" fill="#31425f">报告</text>
+    <rect x="55" y="620" width="230" height="105" rx="14" fill="#edf3ff" stroke="#263653" stroke-width="2"/>
+    <text x="170" y="682" fill="#31425f">故障</text>
+  </g>
+
+  <g stroke="#367fb8" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <line x1="255" y1="197" x2="344" y2="197"/>
+    <line x1="550" y1="197" x2="639" y2="197"/>
+    <line x1="845" y1="197" x2="959" y2="197"/>
+    <line x1="450" y1="250" x2="450" y2="399"/>
+    <path d="M 965 225 C 860 255 675 300 585 405"/>
+    <path d="M 580 430 C 710 360 860 260 965 225"/>
+    <line x1="1115" y1="250" x2="1115" y2="614"/>
+  </g>
+
+  <g font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="17" fill="#356f9f">
+    <text x="270" y="126">上电/恢复</text>
+    <text x="578" y="126">收到同步</text>
+    <text x="883" y="126">分配时隙</text>
+    <text x="470" y="352">监听超时自举</text>
+    <text x="755" y="327">接管/降级</text>
+    <text x="992" y="450">隔离超时</text>
+  </g>
+
+  <g stroke="#c74c45" stroke-width="2" stroke-dasharray="8 7" fill="none" marker-end="url(#arrow)">
+    <path d="M 420 525 C 300 565 235 575 170 614"/>
+    <path d="M 1030 250 C 770 360 360 480 284 622"/>
+  </g>
+  <text x="330" y="575" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#b14a42">故障注入</text>
+
+  <rect x="250" y="748" width="900" height="48" rx="10" fill="#ffffff" stroke="#d8e2ef"/>
+  <text x="700" y="778" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#64758d">全局转移：任意在线状态可故障或离线；故障/报告恢复后重新监听；入网超时或失去控制节点后回到监听</text>
+</svg>

@@ -14,6 +14,13 @@
       <router-link to="/text-homepage" class="back-link">返回文章列表</router-link>
     </div>
 
+    <!-- 加载失败（网络错误 / 服务端错误） -->
+    <div v-else-if="loadError" class="read-not-found">
+      <h2>加载失败</h2>
+      <p>{{ loadError }}</p>
+      <button type="button" class="back-link retry-link" @click="loadArticle">重新加载</button>
+    </div>
+
     <!-- 正常渲染 -->
     <!-- 桌面端：使用放大镜组件 -->
     <template v-else-if="article && !isMobile">
@@ -65,6 +72,7 @@ const route = useRoute()
 const article = ref<Article | null>(null)
 const isLoading = ref(false)
 const notFound = ref(false)
+const loadError = ref('')
 
 // Mobile detection
 const isMobile = ref(false)
@@ -83,15 +91,21 @@ const loadArticle = async () => {
 
   isLoading.value = true
   notFound.value = false
+  loadError.value = ''
+  article.value = null
 
-  const result = await fetchArticleById(articleId)
-  if (result) {
-    article.value = result
-  } else {
-    notFound.value = true
+  try {
+    const result = await fetchArticleById(articleId)
+    if (result) {
+      article.value = result
+    } else {
+      notFound.value = true
+    }
+  } catch (error) {
+    loadError.value = error instanceof Error ? error.message : '文章加载失败，请稍后重试'
+  } finally {
+    isLoading.value = false
   }
-
-  isLoading.value = false
 }
 
 onMounted(() => {
@@ -116,7 +130,7 @@ watch(() => route.params.id, () => {
 
 .magnifier-scroll-stage {
   min-height: 100vh;
-  background: linear-gradient(180deg, #e8f0ff 0%, #fdfdff 60%, #ffffff 100%);
+  background: transparent;
   color: #2f3a4b;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -124,7 +138,7 @@ watch(() => route.params.id, () => {
 /* Loading skeleton */
 .read-loading {
   min-height: 100vh;
-  background: #fff;
+  background: transparent;
   padding: calc(120px + 30px) 20px 40px;
   max-width: 800px;
   margin: 0 auto;
@@ -203,5 +217,14 @@ watch(() => route.params.id, () => {
 
 .back-link:hover {
   color: #2980b9;
+}
+
+.retry-link {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
 }
 </style>

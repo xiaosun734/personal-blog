@@ -24,6 +24,22 @@ const routes: RouteRecordRaw[] = [
     props: true
   },
   {
+    path: '/projects',
+    name: 'ProjectsPage',
+    component: () => import('@/views/projects-page.vue')
+  },
+  {
+    path: '/projects/:id',
+    name: 'ProjectDetail',
+    component: () => import('@/views/project-detail-page.vue'),
+    props: true
+  },
+  {
+    path: '/projects/tdma-uav-mesh',
+    name: 'TdmaProjectDetail',
+    component: () => import('@/views/tdma-project-detail-page.vue')
+  },
+  {
     path: '/personal',
     name: 'PersonalHomepage',
     component: () => import('@/views/personal-homepage.vue')

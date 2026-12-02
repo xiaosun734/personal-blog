@@ -2,6 +2,7 @@
   <main class="content">
     <article class="article">
       <header class="article-header">
+        <span class="article-kicker">JOURNAL ENTRY · {{ article.category }}</span>
         <h1 class="article-title">{{ article.title }}</h1>
         <div class="article-meta">
           <span class="author">作者：{{ article.author }}</span>
@@ -63,256 +64,322 @@ watch(() => props.article, async () => {
 
 <style scoped>
 .content {
-  width: min(800px, 90vw);
+  width: min(880px, calc(100% - 48px));
   margin: 0 auto;
-  padding: calc(72px + 60px) 0 60px;
+  padding: 128px 0 76px;
 }
 
 .article {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  padding: 40px;
+  position: relative;
+  overflow: hidden;
   margin-bottom: 40px;
+  padding: clamp(30px, 5vw, 62px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(142, 165, 255, 0.12), transparent 28%),
+    rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 34px 90px rgba(28, 38, 62, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+}
+
+.article::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 10%;
+  left: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(53, 87, 245, 0.45), transparent);
 }
 
 .article-header {
-  margin-bottom: 30px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #e5ecf8;
+  position: relative;
+  margin-bottom: 40px;
+  padding-bottom: 29px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  animation: article-heading-in 0.9s var(--ease-out) both;
+}
+
+.article-kicker {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-size: 0.61rem;
+  font-weight: 750;
+  letter-spacing: 0.2em;
 }
 
 .article-title {
-  font-size: 2.2rem;
-  color: #1f2a38;
-  margin: 0 0 15px;
-  line-height: 1.3;
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.article-title::after {
+  content: '';
+  display: block;
+  width: 74px;
+  height: 2px;
+  margin-top: 24px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--mint));
+  transform-origin: left;
+  animation: title-line-in 1s var(--ease-out) 0.24s both;
 }
 
 .article-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  font-size: 0.9rem;
-  color: #7a8da5;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.7rem;
 }
 
-/* 正文由 v-html 注入，标签上不会带 scoped 属性，内部选择器必须用 :deep() 才能命中 */
+.article-meta span {
+  padding: 6px 10px;
+  border: 1px solid rgba(16, 24, 40, 0.07);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
 .article-content {
-  line-height: 1.85;
-  margin-bottom: 30px;
-  color: #34495e;
+  color: #3d4a5f;
+  font-size: 1rem;
+  line-height: 1.92;
   overflow-wrap: break-word;
+  text-align: left;
   word-break: break-word;
-  text-align: left; /* 覆盖 #app 的全局居中 */
+  animation: article-content-in 1s var(--ease-out) 0.1s both;
 }
 
-/* ---------- 标题 ---------- */
+.article-content > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 4.4em;
+  font-weight: 500;
+  line-height: 0.78;
+}
+
 .article-content :deep(h1) {
-  font-size: 1.9rem;
-  color: #1f2a38;
-  margin: 4px 0 30px;
-  line-height: 1.35;
-}
-
-.article-content :deep(h1)::after {
-  content: '';
-  display: block;
-  width: 56px;
-  height: 4px;
-  margin-top: 14px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #5b8def, #8fb6ff);
+  margin: 10px 0 30px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
 }
 
 .article-content :deep(h2) {
-  font-size: 1.45rem;
-  color: #213045;
-  margin: 44px 0 20px;
-  padding-left: 14px;
-  border-left: 4px solid #5b8def;
-  line-height: 1.4;
+  margin: 52px 0 20px;
+  padding-left: 17px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.42;
 }
 
 .article-content :deep(h3) {
-  font-size: 1.2rem;
-  color: #213045;
-  margin: 34px 0 16px;
-  line-height: 1.45;
+  margin: 38px 0 16px;
+  color: var(--ink);
+  font-size: 1.22rem;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
 }
 
 .article-content :deep(h4) {
-  font-size: 1.08rem;
-  color: #2f6fd0;
-  margin: 28px 0 14px;
+  margin: 30px 0 14px;
+  color: var(--accent);
+  font-size: 1.07rem;
+  font-weight: 650;
   line-height: 1.5;
 }
 
 .article-content :deep(h5) {
+  margin: 28px 0 12px;
+  padding: 4px 0 4px 13px;
+  border-left: 2px solid #d3dcf7;
+  color: var(--ink-soft);
   font-size: 1rem;
-  color: #3b6fd4;
-  margin: 26px 0 12px;
-  padding: 3px 0 3px 12px;
-  border-left: 3px solid #cbd9f0;
-  line-height: 1.5;
+  font-weight: 650;
 }
 
 .article-content :deep(h6) {
-  font-size: 0.95rem;
-  color: #5f7184;
-  margin: 22px 0 10px;
+  margin: 24px 0 10px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  font-weight: 650;
 }
 
-/* ---------- 段落与强调 ---------- */
 .article-content :deep(p) {
-  margin: 0 0 18px;
-  color: #34495e;
+  margin: 0 0 20px;
 }
 
 .article-content :deep(strong) {
-  color: #1f2a38;
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 680;
 }
 
 .article-content :deep(em) {
+  color: var(--accent);
   font-style: normal;
-  color: #3b6fd4;
 }
 
-/* ---------- 分割线 ---------- */
+.article-content :deep(a) {
+  color: var(--accent);
+  text-decoration-color: rgba(53, 87, 245, 0.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color 0.25s ease,
+    text-decoration-color 0.25s ease;
+}
+
+.article-content :deep(a:hover) {
+  color: #203fd1;
+  text-decoration-color: currentColor;
+}
+
 .article-content :deep(hr) {
-  border: none;
   height: 1px;
-  margin: 38px 0;
-  background: linear-gradient(90deg, transparent, #d9e5f3 18%, #d9e5f3 82%, transparent);
+  margin: 44px 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent);
 }
 
-/* ---------- 列表 ---------- */
 .article-content :deep(ul),
 .article-content :deep(ol) {
-  margin: 0 0 18px;
-  padding-left: 26px;
+  margin: 0 0 22px;
+  padding-left: 25px;
 }
 
 .article-content :deep(li) {
-  margin-bottom: 8px;
-  color: #34495e;
+  margin-bottom: 9px;
+  padding-left: 3px;
 }
 
 .article-content :deep(li::marker) {
-  color: #5b8def;
-  font-weight: 600;
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .article-content :deep(li > ul),
 .article-content :deep(li > ol) {
-  margin: 8px 0 0;
+  margin: 9px 0 0;
 }
 
-/* ---------- 链接 ---------- */
-.article-content :deep(a) {
-  color: #4a90e2;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(74, 144, 226, 0.35);
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.article-content :deep(a:hover) {
-  color: #2f6fd0;
-  border-bottom-color: #2f6fd0;
-}
-
-/* ---------- 图片 ---------- */
 .article-content :deep(img) {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 26px auto;
-  border-radius: 10px;
-  box-shadow: 0 4px 18px rgba(31, 42, 56, 0.12);
+  margin: 30px auto;
+  border-radius: 18px;
+  box-shadow: 0 22px 55px rgba(28, 38, 62, 0.12);
 }
 
-/* 老文章里手写的 style="float:left" 会让图片脱离文档流、挤乱后续内容，
-   且 !important 压不过内联样式，只能靠这条 !important 规则兜底覆盖 */
-.article-content :deep(img[style*="float"]) {
-  float: none !important;
-  width: auto !important;
-  max-width: 100%;
-  height: auto;
-}
-
-/* ---------- 引用块 ---------- */
 .article-content :deep(blockquote) {
-  margin: 0 0 18px;
-  padding: 12px 18px;
-  border-left: 4px solid #b9cdf0;
-  border-radius: 0 10px 10px 0;
-  background: #f4f8ff;
-  color: #4a5f7a;
+  position: relative;
+  margin: 30px 0;
+  padding: 20px 24px;
+  border: 1px solid rgba(53, 87, 245, 0.1);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 18px 18px 0;
+  background: rgba(53, 87, 245, 0.045);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.7;
 }
 
 .article-content :deep(blockquote p:last-child) {
   margin-bottom: 0;
 }
 
-/* ---------- 表格 ---------- */
 .article-content :deep(table) {
   width: 100%;
-  border-collapse: collapse;
-  margin: 0 0 22px;
-  font-size: 0.92rem;
+  margin: 0 0 24px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 0.9rem;
 }
 
 .article-content :deep(th),
 .article-content :deep(td) {
-  border: 1px solid #e5ecf8;
-  padding: 10px 14px;
+  padding: 11px 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 
+.article-content :deep(th:last-child),
+.article-content :deep(td:last-child) {
+  border-right: 0;
+}
+
+.article-content :deep(tr:last-child td) {
+  border-bottom: 0;
+}
+
 .article-content :deep(th) {
-  background: #f8faff;
-  color: #213045;
-  font-weight: 600;
+  background: rgba(53, 87, 245, 0.055);
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .article-content :deep(tbody tr:nth-child(even) td) {
-  background: #fbfdff;
+  background: rgba(255, 255, 255, 0.32);
 }
 
-/* ---------- 行内代码 ---------- */
 .article-content :deep(code) {
-  background: #eef4ff;
-  border: 1px solid #dbe6f8;
   padding: 2px 6px;
-  border-radius: 5px;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.88em;
-  color: #2f6fd0;
+  border: 1px solid rgba(53, 87, 245, 0.1);
+  border-radius: 6px;
+  background: rgba(53, 87, 245, 0.065);
+  color: #2649d8;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.86em;
 }
 
-/* ---------- 代码块（深色） ---------- */
 .article-content :deep(pre) {
   position: relative;
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   padding: 0;
-  border-radius: 10px;
-  background: #1b2230;
-  box-shadow: 0 6px 20px rgba(18, 26, 42, 0.22);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 17px;
+  background: #111827;
+  box-shadow: 0 22px 48px rgba(17, 24, 39, 0.22);
 }
 
-/* 横向滚动交给内部 code，这样右上角的语言角标不会被滚走 */
 .article-content :deep(pre code) {
   display: block;
   overflow-x: auto;
-  padding: 20px;
+  padding: 23px;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  border: none;
-  border-radius: 10px;
-  color: #dbe4f0;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.88rem;
-  line-height: 1.6;
+  color: #dce6f4;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.68;
   white-space: pre;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
@@ -327,164 +394,215 @@ watch(() => props.article, async () => {
 }
 
 .article-content :deep(pre code::-webkit-scrollbar-thumb) {
-  background: rgba(255, 255, 255, 0.18);
   border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
 }
 
-/* 语言角标：语言名由 markCodeLanguage() 写到 data-lang 上 */
 .article-content :deep(pre[data-lang])::before {
   content: attr(data-lang);
   position: absolute;
-  top: 10px;
-  right: 12px;
-  padding: 2px 9px;
+  top: 11px;
+  right: 13px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #7f93b5;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.055);
+  color: #8fa4c2;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   pointer-events: none;
 }
 
 .article-content :deep(.photo-gallery) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 440px));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 420px));
   justify-content: center;
-  gap: 24px;
+  gap: 20px;
   margin: 36px 0;
 }
 
 .article-content :deep(.photo-item) {
-  background: #fafbfc;
-  border-radius: 10px;
-  padding: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 14px 38px rgba(28, 38, 62, 0.07);
+  transition:
+    transform 0.5s var(--ease-out),
+    box-shadow 0.45s ease;
 }
 
 .article-content :deep(.photo-item:hover) {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-}
-
-.article-content :deep(.photo-item img) {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-  margin-bottom: 12px;
+  transform: translateY(-5px);
+  box-shadow: 0 24px 54px rgba(28, 38, 62, 0.12);
 }
 
 .article-content :deep(.photo-caption) {
-  text-align: center;
-  font-size: 0.9rem;
-  color: #7a8da5;
-  margin: 0;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
   line-height: 1.5;
+  text-align: center;
 }
 
 .article-footer {
-  padding-top: 20px;
-  border-top: 1px solid #e5ecf8;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tag {
-  background: #f8faff;
-  border: 1px solid #e5ecf8;
-  border-radius: 15px;
-  padding: 5px 12px;
-  font-size: 0.85rem;
-  color: #4a90e2;
+  padding: 7px 11px;
+  border: 1px solid rgba(53, 87, 245, 0.1);
+  border-radius: 999px;
+  background: rgba(53, 87, 245, 0.05);
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 650;
 }
 
 .share {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.9rem;
-  color: #7a8da5;
+  gap: 11px;
+  color: var(--muted);
+  font-size: 0.72rem;
 }
 
 .share-link {
-  color: #4a90e2;
+  color: var(--ink-soft);
   text-decoration: none;
-  transition: color 0.3s ease;
+  transition: color 0.25s ease;
 }
 
 .share-link:hover {
-  color: #2980b9;
-  text-decoration: underline;
+  color: var(--accent);
+}
+
+@keyframes article-heading-in {
+  from { opacity: 0; transform: translateY(18px); filter: blur(7px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes title-line-in {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes article-content-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-header,
+  .article-content,
+  .article-title::after {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+
+  .article-content :deep(.photo-item) {
+    transition: none;
+  }
 }
 
 @media (max-width: 768px) {
   .content {
-    padding: 20px 0 40px;
+    width: calc(100% - 28px);
+    padding: 88px 0 48px;
   }
 
   .article {
-    padding: 25px;
+    padding: 28px 21px;
+    border-radius: 22px;
+  }
+
+  .article-header {
+    margin-bottom: 30px;
+    padding-bottom: 24px;
+  }
+
+  .article-kicker {
+    margin-bottom: 12px;
+    font-size: 0.54rem;
   }
 
   .article-title {
-    font-size: 1.8rem;
+    margin-bottom: 18px;
+    font-size: clamp(2.25rem, 12vw, 3.25rem);
+  }
+
+  .article-title::after {
+    margin-top: 19px;
   }
 
   .article-meta {
-    flex-direction: column;
-    gap: 5px;
+    gap: 6px;
+  }
+
+  .article-meta span {
+    padding: 5px 8px;
+    font-size: 0.62rem;
+  }
+
+  .article-content {
+    font-size: 0.94rem;
+    line-height: 1.82;
+  }
+
+  .article-content > p:first-of-type::first-letter {
+    font-size: 3.6em;
+  }
+
+  .article-content :deep(h1) {
+    font-size: 1.85rem;
+  }
+
+  .article-content :deep(h2) {
+    margin-top: 40px;
+    padding-left: 12px;
+    font-size: 1.28rem;
+  }
+
+  .article-content :deep(h3) {
+    font-size: 1.13rem;
+  }
+
+  .article-content :deep(blockquote) {
+    padding: 16px 17px;
+    font-size: 1.05rem;
+  }
+
+  .article-content :deep(pre code) {
+    padding: 18px;
+    font-size: 0.76rem;
+  }
+
+  .article-content :deep(pre[data-lang])::before {
+    top: 9px;
+    right: 9px;
+    font-size: 0.58rem;
   }
 
   .article-footer {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  /* 手机端正文排版 */
-  .article-content {
-    line-height: 1.75;
-  }
-
-  .article-content :deep(h1) {
-    font-size: 1.55rem;
-  }
-
-  .article-content :deep(h2) {
-    font-size: 1.25rem;
-    margin: 34px 0 16px;
-    padding-left: 11px;
-    border-left-width: 3px;
-  }
-
-  .article-content :deep(h4) {
-    font-size: 1.02rem;
-  }
-
-  .article-content :deep(pre code) {
-    padding: 14px;
-    font-size: 0.8rem;
-  }
-
-  .article-content :deep(pre[data-lang])::before {
-    top: 8px;
-    right: 8px;
-    font-size: 0.65rem;
-  }
-
-  .article-content :deep(img) {
-    margin: 20px auto;
-    border-radius: 8px;
+    margin-top: 34px;
   }
 }
 </style>
