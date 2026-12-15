@@ -52,7 +52,7 @@ export const projects: Project[] = [
     year: '2026',
     status: '已上线',
     tech: ['TypeScript', 'Vite', 'Node.js', 'SQLite'],
-    href: 'https://double-or-zero-phi.vercel.app/',
+    href: 'https://game.sunn.net.cn',
     cover: '/projects/double-or-zero.png',
     featured: false,
     accent: '#7b61ff',
